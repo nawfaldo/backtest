@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Backtest Trading</title>
+  <link rel="stylesheet" href="/src/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div id="app">
+
+    <!-- HOME VIEW -->
+    <div id="view-home" class="view active">
+      <div class="home-drag-region"></div>
+      <div class="home-content">
+        <div class="home-panels">
+
+          <!-- Strategy list -->
+          <div class="strategy-box">
+            <div class="strategy-box-header">
+              <h2 class="strategy-box-title">Strategies</h2>
+              <button id="btn-new-strategy" class="btn-primary btn-sm">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 5V19M5 12H19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                New
+              </button>
+            </div>
+            <div id="strategy-list" class="strategy-list">
+              <div class="strategy-empty">No strategies yet</div>
+            </div>
+          </div>
+
+          <!-- Backtest form -->
+          <div class="strategy-box">
+            <div class="strategy-box-header">
+              <h2 class="strategy-box-title">Test Strategy</h2>
+            </div>
+            <div class="bt-form">
+              <div class="form-row">
+                <label>Strategy</label>
+                <select id="bt-strategy" class="form-select"></select>
+              </div>
+              <div class="form-row">
+                <label>Ticker</label>
+                <select id="bt-symbol" class="form-select"></select>
+              </div>
+              <div class="form-row-half">
+                <div class="form-row">
+                  <label>Timeframe</label>
+                  <select id="bt-timeframe" class="form-select">
+                    <option value="1">1m</option>
+                    <option value="5">5m</option>
+                    <option value="15" selected>15m</option>
+                    <option value="60">1H</option>
+                    <option value="240">4H</option>
+                    <option value="1440">1D</option>
+                  </select>
+                </div>
+                <div class="form-row">
+                  <label>Balance</label>
+                  <input id="bt-balance" class="form-input" type="number" value="10000" />
+                </div>
+              </div>
+              <div class="form-row-half">
+                <div class="form-row">
+                  <label>Start Date</label>
+                  <input id="bt-start" class="form-input" type="date" value="2026-01-01" />
+                </div>
+                <div class="form-row">
+                  <label>End Date</label>
+                  <input id="bt-end" class="form-input" type="date" value="2026-03-31" />
+                </div>
+              </div>
+              <div class="form-row-check">
+                <label class="check-label">
+                  <input id="bt-slippage-on" type="checkbox" checked />
+                  Slippage
+                </label>
+                <input id="bt-slippage-val" class="form-input form-input-sm" type="number" value="0.5" step="0.1" />
+              </div>
+              <div class="form-row-check">
+                <label class="check-label">
+                  <input id="bt-commission-on" type="checkbox" checked />
+                  Commission
+                </label>
+                <input id="bt-commission-val" class="form-input form-input-sm" type="number" value="2" step="0.5" />
+              </div>
+              <button id="btn-run-backtest" class="btn-primary btn-run">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3L19 12L5 21V3Z" fill="currentColor"/></svg>
+                Run Backtest
+              </button>
+              <div id="bt-progress" class="bt-progress hidden">
+                <div class="progress-bar"><div id="bt-progress-fill" class="progress-fill"></div></div>
+                <span id="bt-progress-text" class="progress-text"></span>
+              </div>
+              <div id="bt-status" class="bt-status hidden"></div>
+            </div>
+          </div>
+
+          <!-- Saved backtests -->
+          <div class="strategy-box">
+            <div class="strategy-box-header">
+              <h2 class="strategy-box-title">Saved Backtests</h2>
+            </div>
+            <div id="saved-runs-list" class="strategy-list">
+              <div class="strategy-empty">No saved backtests</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- EDITOR VIEW -->
+    <div id="view-editor" class="view">
+      <header class="editor-toolbar">
+        <div class="editor-toolbar-left">
+          <button id="btn-editor-back" class="btn-ghost btn-sm">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M19 12H5M5 12L12 19M5 12L12 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Back
+          </button>
+          <div class="toolbar-divider"></div>
+          <input id="strategy-name-input" class="strategy-name-input" type="text" placeholder="Strategy name" spellcheck="false" />
+        </div>
+        <div class="editor-toolbar-right">
+          <button id="btn-save-strategy" class="btn-primary btn-sm">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M19 21H5C3.89 21 3 20.1 3 19V5C3 3.89 3.89 3 5 3H16L21 8V19C21 20.1 20.1 21 19 21Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M17 21V13H7V21M7 3V8H15" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+            Save
+          </button>
+        </div>
+      </header>
+      <div id="editor-container"></div>
+    </div>
+
+    <!-- RESULTS VIEW -->
+    <div id="view-results" class="view">
+      <header class="editor-toolbar">
+        <div class="editor-toolbar-left">
+          <button id="btn-results-back" class="btn-ghost btn-sm">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M19 12H5M5 12L12 19M5 12L12 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Back
+          </button>
+          <div class="toolbar-divider"></div>
+          <span id="results-title" class="results-title"></span>
+        </div>
+        <div class="editor-toolbar-mid">
+          <div class="toolbar-group timeframe-group">
+            <button class="tf-btn results-tf" data-tf="1">1m</button>
+            <button class="tf-btn results-tf active" data-tf="15">15m</button>
+            <button class="tf-btn results-tf" data-tf="60">1H</button>
+            <button class="tf-btn results-tf" data-tf="240">4H</button>
+            <button class="tf-btn results-tf" data-tf="1440">1D</button>
+          </div>
+        </div>
+        <div class="editor-toolbar-right">
+          <button id="btn-save-backtest" class="btn-primary btn-sm">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M19 21H5C3.89 21 3 20.1 3 19V5C3 3.89 3.89 3 5 3H16L21 8V19C21 20.1 20.1 21 19 21Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M17 21V13H7V21M7 3V8H15" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+            Save
+          </button>
+        </div>
+      </header>
+      <div class="results-body">
+        <div id="results-metrics" class="metrics-grid"></div>
+        <div id="results-chart" class="results-chart"></div>
+        <div class="equity-section">
+          <h3 class="trades-heading">Equity Curve</h3>
+          <div id="equity-chart" class="equity-chart"></div>
+        </div>
+        <div class="trades-section">
+          <h3 class="trades-heading">Trades</h3>
+          <div class="trades-table-wrap">
+            <table id="trades-table" class="trades-table">
+              <thead>
+                <tr><th>#</th><th>Type</th><th>Lot</th><th>Entry Price</th><th>Exit Price</th><th>PnL</th><th>Balance</th></tr>
+              </thead>
+              <tbody id="trades-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHART VIEW -->
+    <div id="view-chart" class="view">
+      <header id="toolbar">
+        <div class="toolbar-left">
+          <div id="symbol-selector" class="toolbar-group">
+            <button id="symbol-btn" class="symbol-button">
+              <span id="symbol-name">—</span>
+              <svg width="10" height="6" viewBox="0 0 10 6" fill="none"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <div id="symbol-dropdown" class="dropdown hidden"><div id="symbol-list"></div></div>
+          </div>
+          <div class="toolbar-divider"></div>
+          <div id="timeframe-group" class="toolbar-group timeframe-group">
+            <button class="tf-btn" data-tf="1">1m</button>
+            <button class="tf-btn" data-tf="5">5m</button>
+            <button class="tf-btn active" data-tf="15">15m</button>
+            <button class="tf-btn" data-tf="60">1H</button>
+            <button class="tf-btn" data-tf="240">4H</button>
+            <button class="tf-btn" data-tf="1440">1D</button>
+          </div>
+        </div>
+        <div class="toolbar-right"></div>
+      </header>
+      <div id="chart-container"></div>
+      <div id="status-bar"><span id="status-text"></span><span id="candle-count"></span></div>
+    </div>
+
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

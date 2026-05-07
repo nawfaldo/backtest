@@ -1,0 +1,28 @@
+{
+  "name": "backtest",
+  "version": "1.0.0",
+  "description": "Backtest Trading App",
+  "main": "electron/main.js",
+  "scripts": {
+    "dev": "concurrently \"vite\" \"wait-on http://localhost:5173 && electron .\"",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@codemirror/lang-python": "^6.2.1",
+    "@codemirror/state": "^6.6.0",
+    "@codemirror/theme-one-dark": "^6.1.3",
+    "@codemirror/view": "^6.42.0",
+    "better-sqlite3": "^12.9.0",
+    "codemirror": "^6.0.2",
+    "lightweight-charts": "^4.2.0",
+    "papaparse": "^5.4.1"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.13",
+    "concurrently": "^8.2.2",
+    "electron": "^33.0.0",
+    "vite": "^5.4.0",
+    "wait-on": "^7.2.0"
+  }
+}
